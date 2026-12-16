@@ -1,0 +1,4 @@
+{
+    "oxc.configPath": "oxlint.config.mts",
+    "js/ts.tsdk.path": "node_modules\\typescript"
+}

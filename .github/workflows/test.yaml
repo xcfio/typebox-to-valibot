@@ -1,0 +1,45 @@
+name: Code Test
+
+on:
+    push:
+        branches:
+            - main
+    pull_request:
+        branches:
+            - main
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        steps:
+            # Setup Action
+            - name: Setup Action
+              uses: actions/checkout@v7
+
+            # Setup PNPM
+            - name: Setup PNPM
+              uses: pnpm/action-setup@v6
+
+            # Setup Node.js
+            - name: Setup Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: "latest"
+                  cache: "pnpm"
+
+            # Remove lockfile for Dependabot PRs
+            - name: Remove lockfile
+              if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+              run: rm -rf pnpm-lock.yaml
+
+            # Install dependencies
+            - name: Install dependencies
+              run: (pnpm install --no-frozen-lockfile) || true
+
+            # Install tsx
+            - name: Install tsx
+              run: pnpm install --global tsx
+
+            # Run test
+            - name: Run test
+              run: node --run test

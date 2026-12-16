@@ -1,0 +1,8 @@
+*.{test,spec}.?(c|m)[jt]s?(x)
+*.config.?(c|m)[jt]s?(x)
+.github/
+src/
+.gitignore
+.prettierignore
+.prettierrc
+tsconfig.json

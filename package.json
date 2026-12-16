@@ -1,0 +1,71 @@
+{
+    "name": "typebox-to-valibot",
+    "version": "0.0.1",
+    "description": "A CLI tool for cleaning and organizing Node.js projects. Remove unused dependencies, update outdated packages, and keep your package.json tidy",
+    "author": "xcfio",
+    "homepage": "https://github.com/xcfio/typebox-to-valibot#readme",
+    "type": "commonjs",
+    "license": "MIT",
+    "main": "./out/index.cjs",
+    "types": "./out/index.d.cts",
+    "exports": {
+        ".": {
+            "types": "./out/index.d.cts",
+            "default": "./out/index.cjs"
+        }
+    },
+    "scripts": {
+        "build": "tsdown --config=tsdown.config.mts",
+        "clean": "node --eval 'require(`node:fs`).rmSync(`node_modules`, { recursive: true, force: true })'",
+        "dev": "tsdown --watch --config=tsdown.config.mts",
+        "fmt": "prettier --config=.prettierrc --write .",
+        "fmt:test": "prettier --config=.prettierrc --check src",
+        "lint": "oxlint --config=oxlint.config.mts .",
+        "lint:fix": "oxlint --config=oxlint.config.mts --fix .",
+        "preinstall": "npx only-allow pnpm",
+        "test": "tsc --noEmit && vitest run",
+        "test:ui": "tsc --noEmit && vitest --ui",
+        "test:coverage": "vitest run --coverage",
+        "test:watch": "vitest"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/xcfio/typebox-to-valibot"
+    },
+    "bugs": {
+        "url": "https://github.com/xcfio/typebox-to-valibot",
+        "email": "xcfio@proton.me"
+    },
+    "publishConfig": {
+        "access": "public",
+        "tag": "latest"
+    },
+    "files": [
+        "out"
+    ],
+    "engines": {
+        "node": ">=24"
+    },
+    "dependencies": {
+        "typebox": "^1.4.9",
+        "valibot": "^1.6.0"
+    },
+    "packageManager": "pnpm@12.14.0",
+    "devDependencies": {
+        "@commitlint/config-conventional": "^21.3.0",
+        "@commitlint/format": "^21.3.0",
+        "@commitlint/types": "^21.3.0",
+        "@types/node": "^26.6.12",
+        "@vitest/coverage-v8": "^5.1.2",
+        "@vitest/ui": "^5.1.2",
+        "commitlint": "^21.3.0",
+        "lefthook": "^2.3.3",
+        "oxlint": "^1.98.0",
+        "oxlint-plugin-eslint": "^1.98.0",
+        "oxlint-tsgolint": "^7.0.2009",
+        "prettier": "^3.10.3",
+        "tsdown": "^0.23.10",
+        "typescript": "7.0.2",
+        "vitest": "^5.1.2"
+    }
+}
