@@ -47,10 +47,10 @@
         "node": ">=24"
     },
     "dependencies": {
-        "typebox": "^1.4.9",
-        "valibot": "^1.6.0"
+        "typebox": ">=1.4.9",
+        "valibot": ">=1.6.0"
     },
-    "packageManager": "pnpm@12.14.0",
+    "packageManager": "pnpm@12.29.0",
     "devDependencies": {
         "@commitlint/config-conventional": "^21.3.0",
         "@commitlint/format": "^21.3.0",
