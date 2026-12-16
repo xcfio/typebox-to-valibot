@@ -2,9 +2,68 @@ import assert from "node:assert"
 import { Type } from "typebox"
 import * as v from "valibot"
 import { describe, it } from "vitest"
-import { convertSchema, toValibot, typeboxToValibot } from "./"
+import defaultExport, {
+    applyMetadata,
+    convertAny,
+    convertArray,
+    convertBigInt,
+    convertBoolean,
+    convertEnum,
+    convertInteger,
+    convertIntersect,
+    convertLiteral,
+    convertNever,
+    convertNull,
+    convertNumber,
+    convertObject,
+    convertRecord,
+    convertSchema,
+    convertString,
+    convertSymbol,
+    convertTuple,
+    convertUndefined,
+    convertUnion,
+    convertUnknown,
+    convertVoid,
+    toValibot,
+    typeboxToValibot
+} from "./"
 
 describe("typeboxToValibot", () => {
+    describe("Direct and named exports", () => {
+        it("should verify default export and alias identity", () => {
+            assert.strictEqual(defaultExport, typeboxToValibot)
+            assert.strictEqual(toValibot, typeboxToValibot)
+        })
+
+        it("should support direct invocation of isolated converter functions", () => {
+            assert.strictEqual(v.is(convertString({}), "str"), true)
+            assert.strictEqual(v.is(convertNumber({}), 123), true)
+            assert.strictEqual(v.is(convertInteger({}), 123), true)
+            assert.strictEqual(v.is(convertBigInt({}), 123n), true)
+            assert.strictEqual(v.is(convertLiteral({ const: "lit" }), "lit"), true)
+            assert.strictEqual(v.is(convertBoolean(), true), true)
+            assert.strictEqual(v.is(convertNull(), null), true)
+            assert.strictEqual(v.is(convertUndefined(), undefined), true)
+            assert.strictEqual(v.is(convertVoid(), undefined), true)
+            assert.strictEqual(v.is(convertSymbol(), Symbol("x")), true)
+            assert.strictEqual(v.is(convertAny(), 123), true)
+            assert.strictEqual(v.is(convertUnknown(), 123), true)
+            assert.strictEqual(v.is(convertNever(), 123), false)
+            assert.strictEqual(v.is(convertArray({}, convertSchema), [1, 2]), true)
+            assert.strictEqual(v.is(convertObject({}, convertSchema), {}), true)
+            assert.strictEqual(v.is(convertRecord({}, convertSchema), { a: 1 }), true)
+            assert.strictEqual(v.is(convertTuple({}, convertSchema), []), true)
+            assert.strictEqual(v.is(convertUnion({ anyOf: [{ type: "string" }] }, convertSchema), "a"), true)
+            assert.strictEqual(v.is(convertIntersect({ allOf: [{ type: "string" }] }, convertSchema), "a"), true)
+            assert.strictEqual(v.is(convertEnum({ enum: ["A"] }), "A"), true)
+
+            const metadataSchema = applyMetadata(v.string(), { title: "T", description: "D" })
+            assert.strictEqual(v.getTitle(metadataSchema), "T")
+            assert.strictEqual(v.getDescription(metadataSchema), "D")
+        })
+    })
+
     describe("Primitive types", () => {
         it("should convert plain String", () => {
             const schema = typeboxToValibot(Type.String())
@@ -315,6 +374,13 @@ describe("typeboxToValibot", () => {
                 patternProperties: {}
             })
             assert.strictEqual(v.is(emptyPatternRecord, { a: 123, b: "any" }), true)
+
+            // Record with union of literals
+            const literalUnionRecord = typeboxToValibot(
+                Type.Record(Type.Union([Type.Literal("en"), Type.Literal("es")]), Type.String())
+            )
+            assert.strictEqual(v.is(literalUnionRecord, { en: "Hello", es: "Hola" }), true)
+            assert.strictEqual(v.is(literalUnionRecord, { en: "Hello" }), false)
         })
 
         it("should convert Tuple schema", () => {
@@ -322,6 +388,7 @@ describe("typeboxToValibot", () => {
             assert.strictEqual(v.is(schema, ["hello", 42]), true)
             assert.strictEqual(v.is(schema, ["hello", "42"]), false)
             assert.strictEqual(v.is(schema, ["hello"]), false)
+            assert.strictEqual(v.is(schema, "not-array"), false)
 
             // Tuple with empty items fallback
             const emptyTuple = convertSchema({
@@ -364,6 +431,23 @@ describe("typeboxToValibot", () => {
             assert.strictEqual(v.is(schema, "USER"), true)
             assert.strictEqual(v.is(schema, "GUEST"), false)
 
+            // Numeric enum
+            enum NumericEnum {
+                First = 1,
+                Second = 2
+            }
+            const numEnumSchema = typeboxToValibot(Type.Enum(NumericEnum))
+            assert.strictEqual(v.is(numEnumSchema, 1), true)
+            assert.strictEqual(v.is(numEnumSchema, 2), true)
+            assert.strictEqual(v.is(numEnumSchema, 3), false)
+
+            // BigInt enum
+            const bigIntEnumSchema = convertSchema({
+                enum: [100n, 200n]
+            })
+            assert.strictEqual(v.is(bigIntEnumSchema, 100n), true)
+            assert.strictEqual(v.is(bigIntEnumSchema, 300n), false)
+
             // Enum with booleans (fallback to union of literals)
             const boolEnumSchema = convertSchema({
                 enum: [true, false]
@@ -394,6 +478,16 @@ describe("typeboxToValibot", () => {
             assert.strictEqual(v.getDescription(schema), "User Description")
         })
 
+        it("should ignore non-string title and description", () => {
+            const schema = convertSchema({
+                type: "string",
+                title: 123,
+                description: true
+            })
+            assert.strictEqual(v.getTitle(schema), undefined)
+            assert.strictEqual(v.getDescription(schema), undefined)
+        })
+
         it("should handle top-level Optional modifier with and without default", () => {
             const optWithoutDefault = typeboxToValibot(Type.Optional(Type.String()))
             assert.strictEqual(v.is(optWithoutDefault, undefined), true)
@@ -411,6 +505,78 @@ describe("typeboxToValibot", () => {
 
         it("should support toValibot alias", () => {
             assert.strictEqual(toValibot, typeboxToValibot)
+        })
+    })
+
+    describe("TypeBox utility compositions", () => {
+        const BaseObj = Type.Object({
+            a: Type.String(),
+            b: Type.Number(),
+            c: Type.Boolean()
+        })
+
+        it("should convert Type.Pick", () => {
+            const schema = typeboxToValibot(Type.Pick(BaseObj, ["a", "b"]))
+            assert.strictEqual(v.is(schema, { a: "test", b: 42 }), true)
+            assert.strictEqual(v.is(schema, { a: "test" }), false)
+        })
+
+        it("should convert Type.Omit", () => {
+            const schema = typeboxToValibot(Type.Omit(BaseObj, ["c"]))
+            assert.strictEqual(v.is(schema, { a: "test", b: 42 }), true)
+            assert.strictEqual(v.is(schema, { a: "test" }), false)
+        })
+
+        it("should convert Type.Partial", () => {
+            const schema = typeboxToValibot(Type.Partial(BaseObj))
+            assert.strictEqual(v.is(schema, {}), true)
+            assert.strictEqual(v.is(schema, { a: "test" }), true)
+            assert.strictEqual(v.is(schema, { a: 123 }), false)
+        })
+
+        it("should convert Type.Required", () => {
+            const PartialObj = Type.Object({
+                x: Type.Optional(Type.String()),
+                y: Type.Optional(Type.Number())
+            })
+            const schema = typeboxToValibot(Type.Required(PartialObj))
+            assert.strictEqual(v.is(schema, { x: "hello", y: 123 }), true)
+            assert.strictEqual(v.is(schema, { x: "hello" }), false)
+        })
+
+        it("should convert Type.KeyOf", () => {
+            const schema = typeboxToValibot(Type.KeyOf(BaseObj))
+            assert.strictEqual(v.is(schema, "a"), true)
+            assert.strictEqual(v.is(schema, "b"), true)
+            assert.strictEqual(v.is(schema, "c"), true)
+            assert.strictEqual(v.is(schema, "d"), false)
+        })
+
+        it("should convert Type.NonNullable", () => {
+            const UnionWithNull = Type.Union([Type.String(), Type.Null(), Type.Undefined()])
+            const schema = typeboxToValibot(Type.NonNullable(UnionWithNull))
+            assert.strictEqual(v.is(schema, "hello"), true)
+            assert.strictEqual(v.is(schema, null), false)
+            assert.strictEqual(v.is(schema, undefined), false)
+        })
+    })
+
+    describe("Valibot validation integration (safeParse and parse)", () => {
+        it("should report issues through v.safeParse", () => {
+            const schema = typeboxToValibot(
+                Type.Object({
+                    email: Type.String({ format: "email" }),
+                    age: Type.Integer({ minimum: 18 })
+                })
+            )
+            const valid = v.safeParse(schema, { email: "user@example.com", age: 20 })
+            assert.strictEqual(valid.success, true)
+
+            const invalid = v.safeParse(schema, { email: "invalid", age: 10 })
+            assert.strictEqual(invalid.success, false)
+            if (!invalid.success) {
+                assert.strictEqual(invalid.issues.length >= 2, true)
+            }
         })
     })
 
