@@ -22,7 +22,6 @@
         "fmt:test": "prettier --config=.prettierrc --check src",
         "lint": "oxlint --config=oxlint.config.mts .",
         "lint:fix": "oxlint --config=oxlint.config.mts --fix .",
-        "preinstall": "npx only-allow pnpm",
         "test": "tsc --noEmit && vitest run",
         "test:ui": "tsc --noEmit && vitest --ui",
         "test:coverage": "vitest run --coverage",
