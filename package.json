@@ -1,7 +1,7 @@
 {
     "name": "typebox-to-valibot",
     "version": "0.0.1",
-    "description": "A CLI tool for cleaning and organizing Node.js projects. Remove unused dependencies, update outdated packages, and keep your package.json tidy",
+    "description": "A TypeScript utility for converting TypeBox schemas to Valibot schemas with full type inference",
     "author": "xcfio",
     "homepage": "https://github.com/xcfio/typebox-to-valibot#readme",
     "type": "commonjs",
@@ -28,13 +28,21 @@
         "test:coverage": "vitest run --coverage",
         "test:watch": "vitest"
     },
+    "keywords": [
+        "typebox",
+        "valibot",
+        "schema",
+        "conversion",
+        "validation",
+        "typescript"
+    ],
     "repository": {
         "type": "git",
         "url": "https://github.com/xcfio/typebox-to-valibot"
     },
     "bugs": {
         "url": "https://github.com/xcfio/typebox-to-valibot",
-        "email": "xcfio@proton.me"
+        "email": "omarfaruksxp@gmail.com"
     },
     "publishConfig": {
         "access": "public",
