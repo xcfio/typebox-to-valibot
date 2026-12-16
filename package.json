@@ -1,6 +1,6 @@
 {
     "name": "typebox-to-valibot",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "description": "A TypeScript utility for converting TypeBox schemas to Valibot schemas with full type inference",
     "author": "xcfio",
     "homepage": "https://github.com/xcfio/typebox-to-valibot#readme",
