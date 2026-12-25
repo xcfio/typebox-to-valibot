@@ -221,7 +221,7 @@ importers:
         version: 1.99.0(oxlint-tsgolint@7.1.2000)
       oxlint-plugin-eslint:
         specifier: ^1.98.0
-        version: 1.98.0
+        version: 1.99.0
       oxlint-tsgolint:
         specifier: ^7.0.2009
         version: 7.1.2000
@@ -1295,8 +1295,8 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  oxlint-plugin-eslint@1.98.0:
-    resolution: {integrity: sha512-uVfgLcGpqgAo8GslKoXHcF310xqUXLn1JCq/h1hVXqpUo4hpC3mILRnlNrnYbIVTNEzjoLcaVttj5XtY+o/n7w==}
+  oxlint-plugin-eslint@1.99.0:
+    resolution: {integrity: sha512-VKRnyxh0V+bUe0mJmWyvvZ3t5kJwSpg926uvbUm71OHkYddGvnBnJ1Dw43bFY0wU4pxBG9jCCi1ZP2r1CevwiQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   oxlint-tsgolint@7.1.2000:
@@ -2367,7 +2367,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  oxlint-plugin-eslint@1.98.0: {}
+  oxlint-plugin-eslint@1.99.0: {}
 
   oxlint-tsgolint@7.1.2000:
     optionalDependencies:
